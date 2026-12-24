@@ -63,7 +63,7 @@ const isNew=i=>Y&&!ym[tk(i)];
 const NOPH='<span class="nop">No photo</span>';
 function card(i,tags='',extra=''){const p=photo(i)||i._p,sub=i.color||(i.ccode?i.id+' \u00b7 '+i.ccode:'');
 return `<article class="card"><div class="ph">${p?`<img loading="lazy" src="${p}" alt="" onerror="this.outerHTML=&quot;&lt;span class='nop'&gt;No photo&lt;/span&gt;&quot;">`:NOPH}${pct(i)==null?'':`<span class="tag">${pt(i)}</span>`}${tags}${star(i)}</div><div class="info"><a class="nm" href="${url(i)}" target="_blank" rel="noopener">${esc(i.name)}</a><div class="cl">${esc(sub)}</div><div class="pr">${priceH(i)}</div>${extra}</div></article>`}
-let vcats=new Set(),vsort='off',vq='',grids={},slots={},newCounts={},viewCount=0;
+let vcats=new Set(),vnone=false,vsort='off',vq='',grids={},slots={},newCounts={},viewCount=0;
 const announce=t=>{const e=$('#status');if(e)e.textContent=t};
 const SKEY='sale-tracker-sections-v2'+NS;
 let secOpen={};try{Object.assign(secOpen,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
@@ -98,19 +98,19 @@ function view(D,P,which){
  const disc=ABE()?its.filter(i=>pct(i)>=40):its;
  const cn=c=>disc.filter(i=>catOf(i.name)===c).length;
  const cats=[...CATS.map(c=>c[0]),'Other'].filter(c=>cn(c)||newsAll.some(i=>catOf(i.name)===c));
- const act=[...vcats].filter(c=>cats.includes(c)),vs0=vsort==='drop'&&!P?'off':vsort,vs=FLAT()&&(vs0==='off'||vs0==='saved')?'price':vs0;
+ const act=[...vcats].filter(c=>cats.includes(c)),allC=!vnone&&!act.length,vs0=vsort==='drop'&&!P?'off':vsort,vs=FLAT()&&(vs0==='off'||vs0==='saved')?'price':vs0;
  const fq=!!vq;
  const dropAmt=i=>dm[k(i)]?Math.max(0,dm[k(i)].sale-i.sale):0;
  const off=(a,b)=>pv(b)-pv(a)||a.sale-b.sale;
  const ord={off,price:(a,b)=>a.sale-b.sale||off(a,b),pricehi:(a,b)=>b.sale-a.sale||off(a,b),saved:(a,b)=>((b.orig||b.sale)-b.sale)-((a.orig||a.sale)-a.sale)||off(a,b),drop:(a,b)=>dropAmt(b)-dropAmt(a)||off(a,b)}[vs];
- const sel=a=>(!act.length||act.includes(catOf(a.name)))&&(!vq||((a.name||'')+' '+(a.color||'')+' '+(a.ccode||'')+' '+a.id).toLowerCase().includes(vq));
+ const sel=a=>(allC||act.includes(catOf(a.name)))&&(!vq||((a.name||'')+' '+(a.color||'')+' '+(a.ccode||'')+' '+a.id).toLowerCase().includes(vq));
  const news=newsAll.filter(sel).sort(ord);
  const bands=[['b60','60%+ off',i=>pct(i)>=60],['b50','50\u201360% off',i=>pct(i)>=50&&pct(i)<60],['b40','40\u201350% off',i=>pct(i)>=40&&pct(i)<50]].concat(ABE()?[]:[['lo','Under 40% off',i=>pct(i)!=null&&pct(i)<40],['na','Discount n/a (original price not shown)',i=>pct(i)==null]]).map(([id,t,f])=>{const all=its.filter(f);return{id,t,all,list:all.filter(sel).sort(ord)}});
  const tagsFor=i=>P&&!dm[k(i)]?'<span class="tag n">NEW</span>':(P&&dm[k(i)]&&i.sale<dm[k(i)].sale?'<span class="tag d">DROP</span>':'');
  const firstBand=(bands.find(b=>b.all.length)||bands[0]).id;
  const isOpen=id=>secOpen[id]!==undefined?secOpen[id]:(!/^(b60|b50|b40|lo|na)$/.test(id)||id===firstBand); // your own choice wins; otherwise the first non-empty discount band is open
  const sec=(id,title,ct,bodyFn)=>{const open=isOpen(id);if(!open)slots[id]=bodyFn;return `<details class="sec" data-s="${id}"${open?' open':''}><summary><h2>${title} <span class="ct">${ct}</span></h2></summary>${open?bodyFn():`<div data-slot="${id}"></div>`}</details>`};
- const of=(n,t)=>(act.length||fq)?n+' of '+t:n;
+ const of=(n,t)=>(!allC||fq)?n+' of '+t:n;
  const drops=Object.values(cm).filter(i=>P&&dm[k(i)]&&i.sale<dm[k(i)].sale);
  const gone=P?Object.values(dm).filter(i=>!cm[k(i)]):[];
  const none=t=>`<div class="empty">${t}</div>`;
@@ -118,7 +118,7 @@ function view(D,P,which){
  const rows=(a,f)=>a.length?`<ul class="rows">${a.map(f).join('')}</ul>`:none('None.');
  const st=(n,l)=>`<div class="st"><b>${n}</b><span>${l}</span></div>`;
  const notes=[D.readable===false?'<b>Page could not be read fully.</b>':'',!P&&D===T&&!ABE()?'Comparison starts tomorrow.':'',legacy?'Colorway comparison starts next day; today is compared to yesterday by product, name and original price.':''].filter(Boolean).join(' ');
- grids={};slots={};topInfo={promo:D.promo,notes};railInfo={cats:cats.map(c=>[c,cn(c)]),all:disc.length,act,vs,flat:FLAT(),hasP:!!P};
+ grids={};slots={};topInfo={promo:D.promo,notes};railInfo={cats:cats.map(c=>[c,cn(c)]),all:disc.length,act,allC,none:vnone,vs,flat:FLAT(),hasP:!!P};
  let o=P?`<div class="newchip">${newsAll.length} new item${newsAll.length===1?'':'s'}</div>`:'';
  if(FLAT()){const fl=its.filter(sel).sort(ord);viewCount=fl.length;o+=fl.length?gridHTML('flat',fl,i=>card(i,tagsFor(i))):none(its.length?'Nothing matches this filter.':'No items listed today.')}
  else{viewCount=0;let shown=0;for(const b of bands){if(!b.all.length)continue;shown++;viewCount+=b.list.length;
@@ -167,7 +167,7 @@ function toggleFav(k){if(favs[k])delete favs[k];else{const i=byKey[k]||{};favs[k
  saveFavs();document.querySelectorAll('.fav').forEach(e=>{if(e.dataset.k===k){const on=!!favs[k];e.setAttribute('aria-pressed',on)}});favCount();if(cur==='f')favView()}
 document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('.fav');if(!f)return;e.preventDefault();e.stopPropagation();toggleFav(f.dataset.k)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='vs'){vsort=t.value;render();const n=$('#vs');if(n)n.focus()}
- else if(t.dataset&&t.dataset.c!==undefined&&t.type==='checkbox'){const c=t.dataset.c;if(c==='all')vcats.clear();else if(t.checked)vcats.add(c);else vcats.delete(c);render();const n=document.querySelector(`.cat input[data-c="${CSS.escape(c)}"]`);if(n)n.focus()}});
+ else if(t.dataset&&t.dataset.c!==undefined&&t.type==='checkbox'){const c=t.dataset.c,all=railInfo?railInfo.cats.map(x=>x[0]):[];if(c==='all'){vcats.clear();vnone=!t.checked}else{if(railInfo&&railInfo.allC){vcats=new Set(all)}else if(vnone){vcats.clear()}vnone=false;if(t.checked)vcats.add(c);else vcats.delete(c);if(!vcats.size)vnone=true;else if(all.every(x=>vcats.has(x)))vcats.clear()}render();const n=document.querySelector(`.cat input[data-c="${CSS.escape(c)}"]`);if(n)n.focus()}});
 {let tm=0;const vsq=$('#vsearch');if(vsq)vsq.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{vq=vsq.value.trim().toLowerCase();render()},160)}}
 {const ft=$('#ftoggle'),rl=$('#rail');if(ft)ft.onclick=()=>{const o=rl.classList.toggle('open');ft.setAttribute('aria-expanded',o)}}
 function renderTop(){const el=$('#sale');if(el)el.innerHTML=(cur==='f'||!topInfo)?'':saleBox(topInfo.promo,topInfo.notes);
@@ -178,8 +178,8 @@ function renderRail(){
  const opts=r?(r.flat?[['price','Lowest price'],['pricehi','Highest price']]:[['off','Biggest discount %'],['saved','Biggest $ saved'],['price','Lowest price']]).concat(r.hasP?[['drop','Biggest drop since yesterday']]:[]).map(([v,t])=>`<option value="${v}"${v===r.vs?' selected':''}>${t}</option>`).join(''):'';
  if(sb)sb.innerHTML=r?`<label class="rh" for="vs">Sort</label><select id="vs">${opts}</select>`:'';
  const chk=(c,t,n,on)=>`<label class="cat"><input type="checkbox" data-c="${esc(c)}"${on?' checked':''}><span class="box" aria-hidden="true"></span><span class="cn">${esc(t)}</span><i>${n}</i></label>`;
- if(cb)cb.innerHTML=r?`<p class="rh" id="rh-cat">Category</p><div class="cats" role="group" aria-labelledby="rh-cat">${chk('all','All',r.all,!r.act.length)}${r.cats.map(([c,n])=>chk(c,c,n,r.act.includes(c))).join('')}</div>`:'';
- const fc=$('#fcount');if(fc){const n=(r?r.act.length:0)+(vq?1:0);fc.textContent=n?n:'';fc.hidden=!n}}
+ if(cb)cb.innerHTML=r?`<p class="rh" id="rh-cat">Category</p><div class="cats" role="group" aria-labelledby="rh-cat">${chk('all','All',r.all,r.allC)}${r.cats.map(([c,n])=>chk(c,c,n,r.allC||r.act.includes(c))).join('')}</div>`:'';
+ const fc=$('#fcount');if(fc){const n=(r&&!r.allC?(r.none?1:r.act.length):0)+(vq?1:0);fc.textContent=n?n:'';fc.hidden=!n}}
 const newCountFor=async sid=>{const b=baseOf(sid),ix=await get(b+'index.json').catch(()=>null),ds=((ix&&ix.days)||[]).slice(-2);if(ds.length<2)return null;
  const [P,D]=await Promise.all(ds.map(n=>get(b+n+'.json').catch(()=>null)));if(!P||!D||!P.items||!D.items)return null;
  const k=keyFor(legacyCmp(D,P),sid),pm=minBy(P,k),cm=minBy(D,k);return Object.values(cm).filter(i=>!pm[k(i)]).length};
@@ -216,7 +216,7 @@ async function setStore(n){store=n;try{localStorage.setItem(STKEY,n)}catch(e){}
  [Y,T]=ds.length==2?ds:[null,ds[0]||null];
  tk=keyFor(legacyCmp(T,Y));ym=minBy(Y,tk);
  byKey={};for(const d of [Y,T])if(d)for(const i of d.items)byKey[fk(i)]=i;
- vcats.clear();vsort='off';vq='';q='';flt='all';
+ vcats.clear();vnone=false;vsort='off';vq='';q='';flt='all';
  const vs_=$('#vsearch');if(vs_)vs_.value='';
  const sq=$('#q');if(sq)sq.value='';const sf=$('#f');if(sf)sf.value='all';
  if(!TRACK()&&cur==='f')cur='t';

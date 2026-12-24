@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s);
 const ROOT=window.SALE_ROOT||'',SPACE=window.SALE_SPACE||'eric',NS=SPACE==='eric'?'':'-'+SPACE;
 const get=async u=>window.__DATA__?window.__DATA__[u]:(await fetch(ROOT+u)).json();
-const SPACES={eric:[['abercrombie','Abercrombie',"men's XS clearance"],['uniqlo','Uniqlo',"men's sale"],['ralphlauren-boys','Ralph Lauren Boys',"big boy sale"]],phoebe:[['dolcevita','Dolce Vita',"women's sale"],['samedelman','Sam Edelman',"women's sale"],['zara','Zara',"women's special prices"],['bershka','Bershka',"women's promo"],['jcrew','J.Crew',"women's sale"],['uniqlo','Uniqlo',"women's sale"]]};
+const SPACES={eric:[['abercrombie','Abercrombie',"men's XS clearance"],['uniqlo','Uniqlo',"men's sale"],['ralphlauren-boys','Ralph Lauren Boys',"big boy sale"]],phoebe:[['dolcevita','Dolce Vita',"women's sale"],['samedelman','Sam Edelman',"women's sale"],['zara','Zara',"women's special prices"],['bershka','Bershka',"women's promo"],['jcrew','J.Crew',"women's sale"],['uniqlo','Uniqlo',"women's sale"],['aritzia','Aritzia',"women's sale"]]};
 const STORES=SPACES[SPACE]||[];
 if(!STORES.length)return;
 const STKEY='sale-tracker-store'+NS;
@@ -15,7 +15,7 @@ const FLAT=()=>store==='uniqlo'; // Uniqlo has no original prices: a plain grid,
 const sidOf=i=>(i&&i._s)||store;
 const isAbe=i=>sidOf(i)==='abercrombie';
 const storeName=sid=>(STORES.find(x=>x[0]===sid)||[0,sid])[1];
-const ORIGIN={uniqlo:'https://www.uniqlo.com','ralphlauren-boys':'https://www.ralphlauren.com',dolcevita:'https://www.dolcevita.com',samedelman:'https://www.samedelman.com',zara:'https://www.zara.com',bershka:'https://www.bershka.com',jcrew:'https://www.jcrew.com'};
+const ORIGIN={uniqlo:'https://www.uniqlo.com','ralphlauren-boys':'https://www.ralphlauren.com',dolcevita:'https://www.dolcevita.com',samedelman:'https://www.samedelman.com',zara:'https://www.zara.com',bershka:'https://www.bershka.com',jcrew:'https://www.jcrew.com',aritzia:'https://www.aritzia.com'};
 let idx={days:[]},Y=null,T=null,tk,ym,byKey={};
 // boxes per row: a slider in the left column. Without a saved choice it follows the screen width; the phone and the computer keep their own saved value
 {const mq=window.matchMedia?matchMedia('(max-width:900px)'):{matches:false},KEY='sale-tracker-cols'+NS,sl=$('#cols'),lab=$('#colsv'),rst=$('#colsauto');

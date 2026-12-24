@@ -23,7 +23,8 @@ exists = lambda p: os.path.exists(os.path.join(D, p))
 rd = lambda p: json.load(open(os.path.join(D, p)))
 COLS = ('id', 'seq', 'name', 'color', 'sale', 'orig')
 LABEL = {'abercrombie': 'Abercrombie', 'dolcevita': 'Dolce Vita', 'samedelman': 'Sam Edelman', 'zara': 'Zara',
-         'bershka': 'Bershka', 'jcrew': 'J.Crew', 'uniqlo': 'Uniqlo', 'ralphlauren-boys': 'Ralph Lauren Boys'}
+         'bershka': 'Bershka', 'jcrew': 'J.Crew', 'uniqlo': 'Uniqlo', 'ralphlauren-boys': 'Ralph Lauren Boys',
+         'aritzia': 'Aritzia'}
 # person -> (watch file, folder holding that person's stores, default store)
 PEOPLE = [('Eric', 'watch-eric.json', lambda s: '' if s == 'abercrombie' else s, 'abercrombie'),
           ('Phoebe', 'watch-phoebe.json', lambda s: 'phoebe/' + s, None)]
